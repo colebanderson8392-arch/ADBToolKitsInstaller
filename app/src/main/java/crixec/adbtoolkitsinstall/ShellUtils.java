@@ -4,8 +4,6 @@ package crixec.adbtoolkitsinstall;
  * Created by crixec on 17-3-18.
  */
 
-import android.util.Log;
-
 import java.io.BufferedReader;
 import java.io.DataOutputStream;
 import java.io.IOException;
@@ -14,8 +12,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class ShellUtils {
-    private static String TAG = "ShellUtils";
-    private static boolean isRunning = true;
 
     public interface Result {
         void onStdout(String text);
