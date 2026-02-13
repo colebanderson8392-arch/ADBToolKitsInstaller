@@ -14,7 +14,6 @@ import android.support.v7.app.AlertDialog;
 import android.widget.ImageView;
 import android.widget.Toast;
 
-import java.net.URISyntaxException;
 import java.net.URLEncoder;
 
 /**
