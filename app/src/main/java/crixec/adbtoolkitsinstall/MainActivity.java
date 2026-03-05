@@ -5,7 +5,10 @@ import android.app.ProgressDialog;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
-import android.os.AsyncTask;
+import android.os.Handler;
+import android.os.Looper;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import android.os.Bundle;
 import android.support.v7.app.AppCompatActivity;
 import android.text.TextUtils;
@@ -324,13 +327,15 @@ public class MainActivity extends AppCompatActivity implements CompoundButton.On
         return super.onOptionsItemSelected(item);
     }
 
-    private class RunCommandsTask extends AsyncTask<Void, Void, Boolean> {
+    private class RunCommandsTask {
         private List<String> mCommands;
         private ProgressDialog dialog;
         private AlertDialog.Builder dialogBuilder;
         private String mTitle;
         private Context mContext;
         private boolean runWithRoot = false;
+        private final ExecutorService executor = Executors.newSingleThreadExecutor();
+        private final Handler handler = new Handler(Looper.getMainLooper());
 
         public RunCommandsTask(Context context, List<String> commands, String title) {
             this(context, commands, title, true);
@@ -345,14 +350,27 @@ public class MainActivity extends AppCompatActivity implements CompoundButton.On
             this.runWithRoot = runWithRoot;
         }
 
-        @Override
-        protected Boolean doInBackground(Void... voids) {
+        public void execute() {
+            onPreExecute();
+            executor.execute(new Runnable() {
+                @Override
+                public void run() {
+                    final boolean result = doInBackground();
+                    handler.post(new Runnable() {
+                        @Override
+                        public void run() {
+                            onPostExecute(result);
+                        }
+                    });
+                }
+            });
+        }
+
+        private boolean doInBackground() {
             return ShellUtils.exec(mCommands, (MainActivity) mContext, runWithRoot) == 0;
         }
 
-        @Override
-        protected void onPreExecute() {
-            super.onPreExecute();
+        private void onPreExecute() {
             output.setLength(0);
             dialog.setTitle(mTitle);
             dialog.setProgressStyle(ProgressDialog.STYLE_SPINNER);
@@ -365,9 +383,7 @@ public class MainActivity extends AppCompatActivity implements CompoundButton.On
             dialog.show();
         }
 
-        @Override
-        protected void onPostExecute(Boolean aBoolean) {
-            super.onPostExecute(aBoolean);
+        private void onPostExecute(Boolean aBoolean) {
             dialog.dismiss();
             String title = mContext.getString(R.string.successful);
             if (!aBoolean)
@@ -381,6 +397,7 @@ public class MainActivity extends AppCompatActivity implements CompoundButton.On
             dialogBuilder.setCancelable(true);
             dialogBuilder.show();
             refreshAll();
+            executor.shutdown();
         }
 
     }
