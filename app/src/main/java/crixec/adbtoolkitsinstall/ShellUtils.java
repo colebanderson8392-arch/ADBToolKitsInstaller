@@ -70,7 +70,7 @@ public class ShellUtils {
         }
     }
 
-    private static int exec(final String sh, final List<String> cmds, final Result result) {
+    public static int exec(final String sh, final List<String> cmds, final Result result) {
         Process process = null;
         DataOutputStream stdin = null;
         OutputReader stdout = null;
