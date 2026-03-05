@@ -1,0 +1,137 @@
+<<<<<<< SEARCH
+    private class RunCommandsTask extends AsyncTask<Void, Void, Boolean> {
+        private List<String> mCommands;
+        private ProgressDialog dialog;
+        private AlertDialog.Builder dialogBuilder;
+        private String mTitle;
+        private Context mContext;
+        private boolean runWithRoot = false;
+
+        public RunCommandsTask(Context context, List<String> commands, String title) {
+            this(context, commands, title, true);
+        }
+
+        public RunCommandsTask(Context context, List<String> commands, String title, boolean runWithRoot) {
+            mCommands = commands;
+            this.mTitle = title;
+            this.mContext = context;
+            dialog = new ProgressDialog(context);
+            dialogBuilder = new AlertDialog.Builder(context);
+            this.runWithRoot = runWithRoot;
+        }
+
+        @Override
+        protected Boolean doInBackground(Void... voids) {
+            return ShellUtils.exec(mCommands, (MainActivity) mContext, runWithRoot) == 0;
+        }
+
+        @Override
+        protected void onPreExecute() {
+            super.onPreExecute();
+            output.setLength(0);
+            dialog.setTitle(mTitle);
+            dialog.setProgressStyle(ProgressDialog.STYLE_SPINNER);
+            dialog.setButton(DialogInterface.BUTTON_NEGATIVE, mContext.getString(R.string.dismiss), new DialogInterface.OnClickListener() {
+                @Override
+                public void onClick(DialogInterface dialogInterface, int i) {
+
+                }
+            });
+            dialog.show();
+        }
+
+        @Override
+        protected void onPostExecute(Boolean aBoolean) {
+            super.onPostExecute(aBoolean);
+            dialog.dismiss();
+            String title = mContext.getString(R.string.successful);
+            if (!aBoolean)
+                title = mContext.getString(R.string.failure);
+            dialogBuilder.setTitle(title);
+            dialogBuilder.setPositiveButton(android.R.string.ok, null);
+            View view = ((MainActivity) mContext).getLayoutInflater().inflate(R.layout.layout_output, null, false);
+            dialogBuilder.setView(view);
+            TextView textView = (TextView) view.findViewById(R.id.text1);
+            textView.setText(output.toString());
+            dialogBuilder.setCancelable(true);
+            dialogBuilder.show();
+            refreshAll();
+        }
+
+    }
+=======
+    private class RunCommandsTask {
+        private List<String> mCommands;
+        private ProgressDialog dialog;
+        private AlertDialog.Builder dialogBuilder;
+        private String mTitle;
+        private Context mContext;
+        private boolean runWithRoot = false;
+        private final ExecutorService executor = Executors.newSingleThreadExecutor();
+        private final Handler handler = new Handler(Looper.getMainLooper());
+
+        public RunCommandsTask(Context context, List<String> commands, String title) {
+            this(context, commands, title, true);
+        }
+
+        public RunCommandsTask(Context context, List<String> commands, String title, boolean runWithRoot) {
+            mCommands = commands;
+            this.mTitle = title;
+            this.mContext = context;
+            dialog = new ProgressDialog(context);
+            dialogBuilder = new AlertDialog.Builder(context);
+            this.runWithRoot = runWithRoot;
+        }
+
+        public void execute() {
+            onPreExecute();
+            executor.execute(new Runnable() {
+                @Override
+                public void run() {
+                    final boolean result = doInBackground();
+                    handler.post(new Runnable() {
+                        @Override
+                        public void run() {
+                            onPostExecute(result);
+                        }
+                    });
+                }
+            });
+        }
+
+        private boolean doInBackground() {
+            return ShellUtils.exec(mCommands, (MainActivity) mContext, runWithRoot) == 0;
+        }
+
+        private void onPreExecute() {
+            output.setLength(0);
+            dialog.setTitle(mTitle);
+            dialog.setProgressStyle(ProgressDialog.STYLE_SPINNER);
+            dialog.setButton(DialogInterface.BUTTON_NEGATIVE, mContext.getString(R.string.dismiss), new DialogInterface.OnClickListener() {
+                @Override
+                public void onClick(DialogInterface dialogInterface, int i) {
+
+                }
+            });
+            dialog.show();
+        }
+
+        private void onPostExecute(Boolean aBoolean) {
+            dialog.dismiss();
+            String title = mContext.getString(R.string.successful);
+            if (!aBoolean)
+                title = mContext.getString(R.string.failure);
+            dialogBuilder.setTitle(title);
+            dialogBuilder.setPositiveButton(android.R.string.ok, null);
+            View view = ((MainActivity) mContext).getLayoutInflater().inflate(R.layout.layout_output, null, false);
+            dialogBuilder.setView(view);
+            TextView textView = (TextView) view.findViewById(R.id.text1);
+            textView.setText(output.toString());
+            dialogBuilder.setCancelable(true);
+            dialogBuilder.show();
+            refreshAll();
+            executor.shutdown();
+        }
+
+    }
+>>>>>>> REPLACE
