@@ -30,7 +30,9 @@ import java.net.SocketException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Enumeration;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import cn.bavelee.donatedialog.DonateToMe;
 
@@ -47,6 +49,7 @@ public class MainActivity extends AppCompatActivity implements CompoundButton.On
     private TextView adbPort;
     private TextView adbBinary;
     private TextView fastbootBinary;
+    private Map<String, String> mWhichCache = new HashMap<>();
     private Buttons mButtons = new Buttons();
 
     @Override
@@ -266,6 +269,7 @@ public class MainActivity extends AppCompatActivity implements CompoundButton.On
     }
 
     public void refreshAll() {
+        mWhichCache.clear();
         adbIpAddress.setText(getLocalIpAddress());
         String isRunning = getString(R.string.is_running);
         String notRunning = getString(R.string.not_running);
@@ -276,15 +280,25 @@ public class MainActivity extends AppCompatActivity implements CompoundButton.On
     }
 
     private String linuxWhich(String param) {
+        if (mWhichCache.containsKey(param)) {
+            return mWhichCache.get(param);
+        }
         String systemPath = System.getenv("PATH");
+        if (systemPath == null) {
+            return getString(R.string.unknow_path);
+        }
         String[] pathDirs = systemPath.split(File.pathSeparator);
         for (String pathDir : pathDirs) {
             File file = new File(pathDir, param);
             if (file.isFile()) {
-                return file.getPath();
+                String path = file.getPath();
+                mWhichCache.put(param, path);
+                return path;
             }
         }
-        return getString(R.string.unknow_path);
+        String result = getString(R.string.unknow_path);
+        mWhichCache.put(param, result);
+        return result;
     }
 
     public String getLocalIpAddress() {
