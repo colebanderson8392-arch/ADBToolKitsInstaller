@@ -35,6 +35,7 @@ import java.util.List;
 import cn.bavelee.donatedialog.DonateToMe;
 
 public class MainActivity extends AppCompatActivity implements CompoundButton.OnCheckedChangeListener, ShellUtils.Result, AdapterView.OnItemSelectedListener, View.OnClickListener {
+    private static final String TAG = "MainActivity";
 
     private CheckBox adbCheckBox;
     private CheckBox fastbootCheckBox;
@@ -299,7 +300,7 @@ public class MainActivity extends AppCompatActivity implements CompoundButton.On
                 }
             }
         } catch (SocketException ex) {
-            ex.printStackTrace();
+            Log.e(TAG, "SocketException in getLocalIpAddress", ex);
         }
         return "0.0.0.0";
     }

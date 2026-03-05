@@ -10,8 +10,10 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.util.ArrayList;
 import java.util.List;
+import android.util.Log;
 
 public class ShellUtils {
+    private static final String TAG = "ShellUtils";
 
     public interface Result {
         void onStdout(String text);
@@ -30,7 +32,7 @@ public class ShellUtils {
     public static class OutputReader extends Thread {
         private Output output = null;
         private BufferedReader reader = null;
-        private boolean isRunning = false;
+        private volatile boolean isRunning = false;
 
         public OutputReader(BufferedReader reader, Output output) {
             this.output = output;
@@ -42,7 +44,7 @@ public class ShellUtils {
             try {
                 reader.close();
             } catch (IOException e) {
-                // TODO Auto-generated catch block
+                Log.w(TAG, "Failed to close reader", e);
             }
         }
 
@@ -51,13 +53,17 @@ public class ShellUtils {
             // TODO Auto-generated method stub
             super.run();
             String line = null;
-            while (isRunning) {
+while (isRunning) {
                 try {
                     line = reader.readLine();
-                    if (line != null)
+                    if (line != null) {
                         output.output(line);
+                    } else {
+                        isRunning = false;
+                    }
                 } catch (IOException e) {
-                    // TODO Auto-generated catch block
+                    Log.w(TAG, "IOException in OutputReader", e);
+                    isRunning = false;
                 }
             }
         }
@@ -115,7 +121,7 @@ public class ShellUtils {
             if (result != null)
                 result.onFinish(resultCode);
         } catch (Exception e) {
-            e.printStackTrace();
+            Log.e(TAG, "Exception during shell execution", e);
         } finally {
             try {
                 stdout.cancel();
@@ -167,7 +173,7 @@ public class ShellUtils {
             }
 
         } catch (Exception e) {
-            e.printStackTrace();
+            Log.e(TAG, "Exception during shell execution", e);
         }
         return output.toString();
     }

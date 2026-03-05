@@ -12,6 +12,7 @@ import android.provider.MediaStore;
 import android.support.v4.app.ActivityCompat;
 import android.support.v7.app.AlertDialog;
 import android.widget.ImageView;
+import android.util.Log;
 import android.widget.Toast;
 
 import java.net.URISyntaxException;
@@ -22,6 +23,7 @@ import java.net.URLEncoder;
  */
 
 public class DonateToMe {
+    private static final String TAG = "DonateToMe";
     public static void show(final Context context) {
         if (context == null) return;
         DialogInterface.OnClickListener onClickListener = new DialogInterface.OnClickListener() {
@@ -100,7 +102,7 @@ public class DonateToMe {
         try {
             return context.getPackageManager().getPackageInfo("com.eg.android.AlipayGphone", PackageManager.GET_ACTIVITIES) != null;
         } catch (PackageManager.NameNotFoundException e) {
-            e.printStackTrace();
+            Log.e(TAG, "Alipay package not found", e);
             return false;
         }
     }
