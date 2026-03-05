@@ -56,8 +56,10 @@ public class ShellUtils {
                     line = reader.readLine();
                     if (line != null)
                         output.output(line);
+                    else
+                        isRunning = false;
                 } catch (IOException e) {
-                    // TODO Auto-generated catch block
+                    isRunning = false;
                 }
             }
         }
@@ -70,7 +72,7 @@ public class ShellUtils {
         }
     }
 
-    private static int exec(final String sh, final List<String> cmds, final Result result) {
+    public static int exec(final String sh, final List<String> cmds, final Result result) {
         Process process = null;
         DataOutputStream stdin = null;
         OutputReader stdout = null;
@@ -112,21 +114,37 @@ public class ShellUtils {
             stdin.writeBytes("exit $?\n");
             stdin.flush();
             resultCode = process.waitFor();
-            if (result != null)
-                result.onFinish(resultCode);
         } catch (Exception e) {
             e.printStackTrace();
         } finally {
-            try {
-                stdout.cancel();
-                stderr.cancel();
-                stdin.close();
-                stdout.close();
-                stderr.close();
-            } catch (Exception ignored) {
-
+            if (stdout != null) {
+                try {
+                    stdout.cancel();
+                } catch (Exception ignored) {}
+            }
+            if (stderr != null) {
+                try {
+                    stderr.cancel();
+                } catch (Exception ignored) {}
+            }
+            if (stdin != null) {
+                try {
+                    stdin.close();
+                } catch (Exception ignored) {}
+            }
+            if (stdout != null) {
+                try {
+                    stdout.close();
+                } catch (Exception ignored) {}
+            }
+            if (stderr != null) {
+                try {
+                    stderr.close();
+                } catch (Exception ignored) {}
             }
         }
+        if (result != null)
+            result.onFinish(resultCode);
         return resultCode;
     }
 
