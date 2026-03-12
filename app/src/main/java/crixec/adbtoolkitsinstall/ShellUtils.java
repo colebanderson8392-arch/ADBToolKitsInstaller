@@ -42,13 +42,11 @@ public class ShellUtils {
             try {
                 reader.close();
             } catch (IOException e) {
-                // TODO Auto-generated catch block
             }
         }
 
         @Override
         public void run() {
-            // TODO Auto-generated method stub
             super.run();
             String line = null;
             while (isRunning) {
@@ -57,7 +55,6 @@ public class ShellUtils {
                     if (line != null)
                         output.output(line);
                 } catch (IOException e) {
-                    // TODO Auto-generated catch block
                 }
             }
         }
@@ -85,7 +82,6 @@ public class ShellUtils {
                         new Output() {
                             @Override
                             public void output(String text) {
-                                // TODO Auto-generated method stub
                                 if (result != null)
                                     result.onStdout(text);
                             }
@@ -94,7 +90,6 @@ public class ShellUtils {
                         new Output() {
                             @Override
                             public void output(String text) {
-                                // TODO Auto-generated method stub
                                 if (result != null)
                                     result.onStderr(text);
                             }
