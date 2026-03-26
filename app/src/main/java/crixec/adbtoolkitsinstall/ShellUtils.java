@@ -8,7 +8,7 @@ import java.io.BufferedReader;
 import java.io.DataOutputStream;
 import java.io.IOException;
 import java.io.InputStreamReader;
-import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 public class ShellUtils {
@@ -136,9 +136,7 @@ public class ShellUtils {
     }
 
     public static int exec(final String cmd, final Result result, boolean isRoot) {
-        List<String> cmds = new ArrayList<String>();
-        cmds.add(cmd);
-        return exec(cmds, result, isRoot);
+        return exec(Collections.singletonList(cmd), result, isRoot);
     }
 
     public static int exec(final String cmd) {
