@@ -6,6 +6,7 @@ package crixec.adbtoolkitsinstall;
 
 import java.io.BufferedReader;
 import java.io.DataOutputStream;
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.util.ArrayList;
@@ -156,19 +157,41 @@ public class ShellUtils {
     public static String execSynchronizedCommand(String command) {
         StringBuilder output = new StringBuilder();
         Process p;
+        BufferedReader reader = null;
         try {
             p = Runtime.getRuntime().exec(command);
             p.waitFor();
-            BufferedReader reader =
-                    new BufferedReader(new InputStreamReader(p.getInputStream()));
+            reader = new BufferedReader(new InputStreamReader(p.getInputStream()));
             String line = "";
             while ((line = reader.readLine()) != null) {
-                output.append(line + "\n");
+                output.append(line).append("\n");
             }
 
         } catch (Exception e) {
             e.printStackTrace();
+        } finally {
+            if (reader != null) {
+                try {
+                    reader.close();
+                } catch (IOException e) {
+                    e.printStackTrace();
+                }
+            }
         }
         return output.toString();
+    }
+
+    public static String findBinary(String binaryName, String pathEnv) {
+        if (pathEnv == null || pathEnv.isEmpty()) {
+            return null;
+        }
+        String[] pathDirs = pathEnv.split(File.pathSeparator);
+        for (String pathDir : pathDirs) {
+            File file = new File(pathDir, binaryName);
+            if (file.isFile()) {
+                return file.getPath();
+            }
+        }
+        return null;
     }
 }
