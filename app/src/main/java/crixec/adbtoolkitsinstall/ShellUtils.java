@@ -4,6 +4,8 @@ package crixec.adbtoolkitsinstall;
  * Created by crixec on 17-3-18.
  */
 
+import android.util.Log;
+
 import java.io.BufferedReader;
 import java.io.DataOutputStream;
 import java.io.IOException;
@@ -12,6 +14,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class ShellUtils {
+
+    private static final String TAG = "ShellUtils";
 
     public interface Result {
         void onStdout(String text);
@@ -40,24 +44,28 @@ public class ShellUtils {
 
         public void close() {
             try {
-                reader.close();
+                if (reader != null)
+                    reader.close();
             } catch (IOException e) {
-                // TODO Auto-generated catch block
+                Log.e(TAG, "Error closing OutputReader", e);
             }
         }
 
         @Override
         public void run() {
-            // TODO Auto-generated method stub
             super.run();
             String line = null;
             while (isRunning) {
                 try {
                     line = reader.readLine();
-                    if (line != null)
+                    if (line != null) {
                         output.output(line);
+                    } else {
+                        isRunning = false;
+                    }
                 } catch (IOException e) {
-                    // TODO Auto-generated catch block
+                    Log.e(TAG, "Error reading output", e);
+                    isRunning = false;
                 }
             }
         }
@@ -115,16 +123,42 @@ public class ShellUtils {
             if (result != null)
                 result.onFinish(resultCode);
         } catch (Exception e) {
-            e.printStackTrace();
+            Log.e(TAG, "Exception in exec", e);
         } finally {
-            try {
-                stdout.cancel();
-                stderr.cancel();
-                stdin.close();
-                stdout.close();
-                stderr.close();
-            } catch (Exception ignored) {
-
+            if (stdout != null) {
+                try {
+                    stdout.cancel();
+                } catch (Exception e) {
+                    Log.e(TAG, "Error cancelling stdout", e);
+                }
+            }
+            if (stderr != null) {
+                try {
+                    stderr.cancel();
+                } catch (Exception e) {
+                    Log.e(TAG, "Error cancelling stderr", e);
+                }
+            }
+            if (stdin != null) {
+                try {
+                    stdin.close();
+                } catch (IOException e) {
+                    Log.e(TAG, "Error closing stdin", e);
+                }
+            }
+            if (stdout != null) {
+                try {
+                    stdout.close();
+                } catch (Exception e) {
+                    Log.e(TAG, "Error closing stdout", e);
+                }
+            }
+            if (stderr != null) {
+                try {
+                    stderr.close();
+                } catch (Exception e) {
+                    Log.e(TAG, "Error closing stderr", e);
+                }
             }
         }
         return resultCode;
@@ -156,18 +190,25 @@ public class ShellUtils {
     public static String execSynchronizedCommand(String command) {
         StringBuilder output = new StringBuilder();
         Process p;
+        BufferedReader reader = null;
         try {
             p = Runtime.getRuntime().exec(command);
-            p.waitFor();
-            BufferedReader reader =
-                    new BufferedReader(new InputStreamReader(p.getInputStream()));
+            reader = new BufferedReader(new InputStreamReader(p.getInputStream()));
             String line = "";
             while ((line = reader.readLine()) != null) {
-                output.append(line + "\n");
+                output.append(line).append("\n");
             }
-
+            p.waitFor();
         } catch (Exception e) {
-            e.printStackTrace();
+            Log.e(TAG, "Exception in execSynchronizedCommand", e);
+        } finally {
+            if (reader != null) {
+                try {
+                    reader.close();
+                } catch (IOException e) {
+                    Log.e(TAG, "Error closing reader in execSynchronizedCommand", e);
+                }
+            }
         }
         return output.toString();
     }
