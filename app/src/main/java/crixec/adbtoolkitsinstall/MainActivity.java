@@ -154,8 +154,8 @@ public class MainActivity extends AppCompatActivity implements CompoundButton.On
             @Override
             public void onClick(DialogInterface dialogInterface, int i) {
                 List<String> commands = new ArrayList<>();
-                commands.add("alias adb=\'" + getApplicationInfo().nativeLibraryDir + "/libadb.so\'");
-                commands.add("alias fastboot=\'" + getApplicationInfo().nativeLibraryDir + "/libfastboot.so\'");
+                commands.add("alias adb=" + SecurityUtils.escapeShellArg(getApplicationInfo().nativeLibraryDir + "/libadb.so"));
+                commands.add("alias fastboot=" + SecurityUtils.escapeShellArg(getApplicationInfo().nativeLibraryDir + "/libfastboot.so"));
                 commands.add(editText.getText().toString());
                 new RunCommandsTask(dialogView.getContext(), commands, getString(R.string.running), checkBox.isChecked()).execute();
             }
@@ -167,8 +167,8 @@ public class MainActivity extends AppCompatActivity implements CompoundButton.On
         List<String> commands = new ArrayList<>();
         commands.add("mount -o rw,remount /system");
         commands.add("mount -o remount,rw /system");
-        commands.add("cp -f \'" + getApplicationInfo().nativeLibraryDir + "/libadb.so\' \'" + targetPath + "/adb\'");
-        commands.add("cp -f \'" + getApplicationInfo().nativeLibraryDir + "/libfastboot.so\' \'" + targetPath + "/fastboot\'");
+        commands.add("cp -f " + SecurityUtils.escapeShellArg(getApplicationInfo().nativeLibraryDir + "/libadb.so") + " " + SecurityUtils.escapeShellArg(targetPath + "/adb"));
+        commands.add("cp -f " + SecurityUtils.escapeShellArg(getApplicationInfo().nativeLibraryDir + "/libfastboot.so") + " " + SecurityUtils.escapeShellArg(targetPath + "/fastboot"));
         return commands;
     }
 
@@ -192,7 +192,7 @@ public class MainActivity extends AppCompatActivity implements CompoundButton.On
                     }
 
                     private String obtainCommand(String location) {
-                        return "rm -f " + location + "/adb " + location + "/fastboot 2>>/dev/null";
+                        return "rm -f " + SecurityUtils.escapeShellArg(location + "/adb") + " " + SecurityUtils.escapeShellArg(location + "/fastboot") + " 2>>/dev/null";
                     }
                 }).setCancelable(false)
                 .show();
@@ -238,7 +238,7 @@ public class MainActivity extends AppCompatActivity implements CompoundButton.On
                 public void onClick(DialogInterface dialog, int which) {
                     if (which == DialogInterface.BUTTON_POSITIVE) {
                         String location = editText.getText().toString();
-                        if (!TextUtils.isEmpty(location)) {
+                        if (!TextUtils.isEmpty(location) && SecurityUtils.isSafePath(location)) {
                             locations.add(locations.size() - 1, location);
                             adapter.notifyDataSetChanged();
                             spinner.setSelection(locations.size() - 2);
