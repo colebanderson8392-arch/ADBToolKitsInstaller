@@ -207,19 +207,16 @@ public class MainActivity extends AppCompatActivity implements CompoundButton.On
     @Override
     public void onStdout(String text) {
         output.append("[Stdout] ").append(text).append("\n");
-        Log.i("Stdout", text);
     }
 
     @Override
     public void onStderr(String text) {
         output.append("[Stderr] ").append(text).append("\n");
-        Log.i("Stderr", text);
     }
 
     @Override
     public void onCommand(String command) {
         output.append("[Run command] ").append(command).append("\n");
-        Log.i("Run command => ", command);
     }
 
     @Override
